@@ -79,6 +79,8 @@ WiFiManagerParameter s_param_presets(
     "San Giacomo (Teglio)</button><br><br>"
     "<button type=\"button\" onclick=\"prSet(46.324800,10.054320)\">"
     "Poschiavo</button><br><br>"
+    "<button type=\"button\" onclick=\"prSet(46.059700,9.550300)\">"
+    "Gerola Alta</button><br><br>"
     "<script>function prSet(a,b){"
     "document.getElementById('radar_lat').value=a;"
     "document.getElementById('radar_lon').value=b;}</script>");
