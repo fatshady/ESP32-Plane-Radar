@@ -8,11 +8,7 @@ namespace ui::radar {
 /**
  * Range presets (label on ring 3 = ¾ of outer radius).
  *
- * Recommended for ADS-B on a 1.28″ display:
- *   5 km  — pattern / very local (airfield vicinity)
- *  10 km  — default; neighborhood spotting
- *  15 km  — wider local area
- *  25 km  — metro / regional picture
+ * Presets: 25, 50 (default), 75, 100 km.
  *
  * Outer radius (for aircraft math) is ring-3 distance ÷ 0.75.
  */
@@ -27,8 +23,8 @@ constexpr float kRing3ToOuterKm = 4.0f / 3.0f;
 constexpr RangePreset kRangePresets[] = {
     {25.0f, 25.0f * kRing3ToOuterKm},
     {50.0f, 50.0f * kRing3ToOuterKm},
+    {75.0f, 75.0f * kRing3ToOuterKm},
     {100.0f, 100.0f * kRing3ToOuterKm},
-    {200.0f, 200.0f * kRing3ToOuterKm},
 };
 
 constexpr size_t kRangePresetCount =
