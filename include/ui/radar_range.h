@@ -8,7 +8,7 @@ namespace ui::radar {
 /**
  * Range presets (label on ring 3 = ¾ of outer radius).
  *
- * Presets: 25, 50 (default), 75, 100 km.
+ * Presets: 10, 25 (default), 35, 50 km.
  *
  * Outer radius (for aircraft math) is ring-3 distance ÷ 0.75.
  */
@@ -21,10 +21,10 @@ struct RangePreset {
 constexpr float kRing3ToOuterKm = 4.0f / 3.0f;
 
 constexpr RangePreset kRangePresets[] = {
+    {10.0f, 10.0f * kRing3ToOuterKm},
     {25.0f, 25.0f * kRing3ToOuterKm},
+    {35.0f, 35.0f * kRing3ToOuterKm},
     {50.0f, 50.0f * kRing3ToOuterKm},
-    {75.0f, 75.0f * kRing3ToOuterKm},
-    {100.0f, 100.0f * kRing3ToOuterKm},
 };
 
 constexpr size_t kRangePresetCount =

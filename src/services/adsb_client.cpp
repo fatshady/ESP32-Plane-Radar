@@ -228,7 +228,8 @@ void formatAltitudeTag(const JsonObject& plane, char* out, size_t out_len) {
   float alt = 0.0f;
   if (readJsonFloat(plane, "alt_baro", &alt) ||
       readJsonFloat(plane, "alt_geom", &alt)) {
-    snprintf(out, out_len, "%d ft", static_cast<int>(lroundf(alt)));
+    // ADS-B altitude is in feet; show meters.
+    snprintf(out, out_len, "%d m", static_cast<int>(lroundf(alt * 0.3048f)));
   }
 }
 
