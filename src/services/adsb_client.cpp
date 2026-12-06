@@ -8,6 +8,7 @@
 #include <freertos/FreeRTOS.h>
 #include <freertos/semphr.h>
 
+#include <cmath>
 #include <cstring>
 
 #include "config.h"
@@ -20,7 +21,7 @@ namespace {
 constexpr char kApiBase[] = "https://opendata.adsb.fi/api/v3/lat/";
 constexpr float kKmPerNm = 1.852f;
 constexpr int kConnectTimeoutMs = 5000;  // TLS handshake needs room
-constexpr unsigned long kRequestTimeoutMs = 6000;
+constexpr unsigned long kRequestTimeoutMs = 10000;  // big radius = big body
 
 Aircraft s_aircraft[kMaxAircraft];
 size_t s_aircraft_count = 0;
@@ -356,14 +357,15 @@ bool fetchUpdate(double center_lat, double center_lon, float fetch_radius_km) {
 
   // Parse into a local buffer, then publish atomically so a reader on another
   // thread never sees a half-updated list.
+  // With large ranges the feed can return more aircraft than kMaxAircraft:
+  // keep the nearest ones instead of whatever comes first.
   Aircraft parsed[kMaxAircraft];
+  float dist2[kMaxAircraft];
   size_t n = 0;
+  const float cos_lat = cosf(static_cast<float>(center_lat) * 0.01745329f);
   JsonArray ac = doc["ac"].as<JsonArray>();
   if (!ac.isNull()) {
     for (JsonObject plane : ac) {
-      if (n >= kMaxAircraft) {
-        break;
-      }
       if (!plane["lat"].is<float>() || !plane["lon"].is<float>()) {
         continue;
       }
@@ -371,11 +373,30 @@ bool fetchUpdate(double center_lat, double center_lon, float fetch_radius_km) {
         continue;
       }
 
-      parsed[n].lat = plane["lat"].as<float>();
-      parsed[n].lon = plane["lon"].as<float>();
-      parsed[n].nose_deg = pickNoseHeading(plane);
-      parsed[n].track_deg = pickTrackHeading(plane);
-      parsed[n].gs_knots = pickGroundSpeed(plane);
+      const float dy = plane["lat"].as<float>() - static_cast<float>(center_lat);
+      const float dx =
+          (plane["lon"].as<float>() - static_cast<float>(center_lon)) * cos_lat;
+      const float d2 = dx * dx + dy * dy;
+      size_t slot = n;
+      if (n >= kMaxAircraft) {
+        size_t far_i = 0;
+        for (size_t i = 1; i < kMaxAircraft; ++i) {
+          if (dist2[i] > dist2[far_i]) far_i = i;
+        }
+        if (d2 >= dist2[far_i]) {
+          continue;
+        }
+        slot = far_i;
+      }
+      dist2[slot] = d2;
+      const bool appended = (slot == n);
+      {
+      Aircraft& a = parsed[slot];
+      a.lat = plane["lat"].as<float>();
+      a.lon = plane["lon"].as<float>();
+      a.nose_deg = pickNoseHeading(plane);
+      a.track_deg = pickTrackHeading(plane);
+      a.gs_knots = pickGroundSpeed(plane);
 
       // seen_pos: seconds since this position was measured. Use it as the
       // dead-reckoning age offset, capped so a very stale fix isn't flung far.
@@ -383,10 +404,11 @@ bool fetchUpdate(double center_lat, double center_lon, float fetch_radius_km) {
       readJsonFloat(plane, "seen_pos", &seen_pos);
       if (seen_pos < 0.0f) seen_pos = 0.0f;
       if (seen_pos > 30.0f) seen_pos = 30.0f;
-      parsed[n].pos_age_ms = static_cast<uint32_t>(seen_pos * 1000.0f);
+      a.pos_age_ms = static_cast<uint32_t>(seen_pos * 1000.0f);
 
-      fillTagFields(&parsed[n], plane);
-      ++n;
+      fillTagFields(&a, plane);
+      }
+      if (appended) ++n;
     }
   }
 

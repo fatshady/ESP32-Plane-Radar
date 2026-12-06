@@ -25,10 +25,10 @@ struct RangePreset {
 constexpr float kRing3ToOuterKm = 4.0f / 3.0f;
 
 constexpr RangePreset kRangePresets[] = {
-    {5.0f, 5.0f * kRing3ToOuterKm},
-    {10.0f, 10.0f * kRing3ToOuterKm},
-    {15.0f, 15.0f * kRing3ToOuterKm},
     {25.0f, 25.0f * kRing3ToOuterKm},
+    {50.0f, 50.0f * kRing3ToOuterKm},
+    {100.0f, 100.0f * kRing3ToOuterKm},
+    {200.0f, 200.0f * kRing3ToOuterKm},
 };
 
 constexpr size_t kRangePresetCount =

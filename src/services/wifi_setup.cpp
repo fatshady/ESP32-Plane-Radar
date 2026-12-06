@@ -72,6 +72,17 @@ constexpr int kCoordParamLen = 20;
 constexpr char kCoordInputAttrs[] =
     " type=\"number\" step=\"0.000001\"";
 
+// Location presets: buttons fill the lat/lon fields below (then press Save).
+WiFiManagerParameter s_param_presets(
+    "<p><b>Posizione rapida</b></p>"
+    "<button type=\"button\" onclick=\"prSet(46.160269,10.025469)\">"
+    "San Giacomo (Teglio)</button><br><br>"
+    "<button type=\"button\" onclick=\"prSet(46.324800,10.054320)\">"
+    "Poschiavo</button><br><br>"
+    "<script>function prSet(a,b){"
+    "document.getElementById('radar_lat').value=a;"
+    "document.getElementById('radar_lon').value=b;}</script>");
+
 WiFiManagerParameter s_param_lat("radar_lat", "Latitude (deg)", "0",
                                 kCoordParamLen, kCoordInputAttrs);
 WiFiManagerParameter s_param_lon("radar_lon", "Longitude (deg)", "0",
@@ -113,6 +124,7 @@ void onPortalParamsSaved() {
 
 void attachPortalParams(WiFiManager& wm) {
   refreshPortalParamValues();
+  wm.addParameter(&s_param_presets);
   wm.addParameter(&s_param_lat);
   wm.addParameter(&s_param_lon);
   wm.addParameter(&s_param_miles);
