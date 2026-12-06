@@ -242,12 +242,11 @@ void fillTagFields(Aircraft* ac, const JsonObject& plane) {
   copyJsonStringTrimmed(plane, "t", ac->type, sizeof(ac->type));
   formatAltitudeTag(plane, ac->alt, sizeof(ac->alt));
 
-  // Speed in km/h after the altitude on the same tag line.
+  ac->speed[0] = '\0';
   const float gs_knots = pickGroundSpeed(plane);
   if (gs_knots > 0.0f) {
-    const size_t used = strlen(ac->alt);
-    snprintf(ac->alt + used, sizeof(ac->alt) - used, "%s%d km/h",
-             used > 0 ? " " : "", static_cast<int>(lroundf(gs_knots * 1.852f)));
+    snprintf(ac->speed, sizeof(ac->speed), "%d km/h",
+             static_cast<int>(lroundf(gs_knots * 1.852f)));
   }
 }
 

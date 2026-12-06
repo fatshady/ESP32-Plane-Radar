@@ -17,11 +17,12 @@ struct Aircraft {
   uint32_t pos_age_ms;
   char callsign[9];
   char type[5];
-  /** Altitude and speed tag line, e.g. "10668 m 850 km/h". */
-  char alt[20];
+  char alt[12];
+  /** Ground speed tag line, e.g. "850 km/h"; empty when unknown. */
+  char speed[10];
 };
 
-constexpr size_t kMaxAircraft = 64;
+constexpr size_t kMaxAircraft = 10;
 
 /** Create the internal lock. Call once before any fetch/snapshot. */
 void init();
