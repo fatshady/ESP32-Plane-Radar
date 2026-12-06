@@ -17,7 +17,8 @@ struct Aircraft {
   uint32_t pos_age_ms;
   char callsign[9];
   char type[5];
-  char alt[12];
+  /** Altitude and speed tag line, e.g. "10668 m 850 km/h". */
+  char alt[20];
 };
 
 constexpr size_t kMaxAircraft = 64;
